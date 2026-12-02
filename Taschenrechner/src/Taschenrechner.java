@@ -1,5 +1,5 @@
 // @author Loran Mahmoud
-// @version 1.0
+// @version 1.2
 import java.util.Scanner;
 
 public class Taschenrechner {
@@ -30,7 +30,7 @@ public class Taschenrechner {
                 continue;
             }
 
-            System.out.print("Gib einen Operator ein (+, -, *, /, ^) oder q zum Beenden: ");
+            System.out.print("Gib einen Operator ein (+, -, *, /, ^, %, r = Wurzel, ! = Fakultät) oder q zum Beenden: ");
             String opInput = scanner.next();
 
             if (opInput.equalsIgnoreCase("q")) {
@@ -44,21 +44,23 @@ public class Taschenrechner {
                 continue;
             }
 
-            operator = opInput.charAt(0);
+            operator = opInput.toLowerCase().charAt(0);
 
-            System.out.print("Gib die zweite Zahl ein: ");
-            double b;
-            if (scanner.hasNextDouble()) {
-                b = scanner.nextDouble();
-            } else {
-                String input = scanner.next();
-                if (input.equalsIgnoreCase("q")) {
-                    running = false;
+            double b = 0;
+            if (operator != 'r' && operator != '!') {
+                System.out.print("Gib die zweite Zahl ein: ");
+                if (scanner.hasNextDouble()) {
+                    b = scanner.nextDouble();
+                } else {
+                    String input = scanner.next();
+                    if (input.equalsIgnoreCase("q")) {
+                        running = false;
+                        continue;
+                    }
+                    zeigeFehler("Ungültige Zahl!");
+                    scanner.nextLine();
                     continue;
                 }
-                zeigeFehler("Ungültige Zahl!");
-                scanner.nextLine();
-                continue;
             }
 
             double ergebnis;
@@ -74,13 +76,42 @@ public class Taschenrechner {
                     ergebnis = a / b;
                 }
                 case '^' -> ergebnis = Math.pow(a, b);
+                case '%' -> {
+                    if (b == 0) {
+                        zeigeFehler("Modulo mit null ist nicht möglich!");
+                        continue;
+                    }
+                    ergebnis = a % b;
+                }
+                case 'r' -> {
+                    if (a < 0) {
+                        zeigeFehler("Wurzel aus negativen Zahlen ist nicht möglich!");
+                        continue;
+                    }
+                    else {
+                        ergebnis = Math.pow(a, 0.5);
+                    }
+                }
+                case '!' -> {
+                    if (a == 0) {
+                        ergebnis = 1;
+                    }
+                    else if (a < 0) {
+                        zeigeFehler("Fakultät nur mit ganzen Zahlen");
+                        continue;
+                    }
+                    else {
+                        ergebnis = 1;
+                        for (int i = 1; i<=a; i++)
+                            ergebnis *= i;
+                    }
+                }
                 default -> {
                     zeigeFehler("Ungültiger Operator!");
                     scanner.nextLine();
                     continue;
                 }
             }
-
             zeigeErgebnis(ergebnis);
         }
 
